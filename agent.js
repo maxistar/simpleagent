@@ -121,23 +121,20 @@ class MCPAssistant {
 
         for (const call of toolCalls) {
           const toolName = call.function.name;
-          let args;
+          let toolArgs;
           try {
-            args = call.function.arguments
+            toolArgs = call.function.arguments
               ? JSON.parse(call.function.arguments)
               : {};
           } catch (e) {
-console.error("✖ Ошибка MCP tools/call:", err);
-            console.error(
-              "Не удалось распарсить arguments для tool call:",
-              e
-            );
+            console.error("✖ Ошибка MCP tools/call:", e);
+            console.error("Не удалось распарсить arguments для tool call.");
             continue;
           }
 
           console.log(
             `→ Модель вызывает MCP tool: ${toolName}(${JSON.stringify(
-              args
+              toolArgs
             )})`
           );
 
@@ -146,12 +143,13 @@ console.error("✖ Ошибка MCP tools/call:", err);
               method: "tools/call",
               params: {
                 name: toolName,
-                args,
+                // MCP ожидает поле `arguments`, иначе схема валидации видит undefined
+                arguments: toolArgs,
               },
             },
             CallToolResultSchema
           );
-console.log(result.content);
+          console.log(result.content);
           // Для простоты: отдаём модельке результат как JSON-строку
           const resultText = JSON.stringify(result.content);
 
@@ -266,5 +264,4 @@ async function main() {
 if (import.meta.url === new URL(`file://${process.argv[1]}`).href) {
   main();
 }
-
 
