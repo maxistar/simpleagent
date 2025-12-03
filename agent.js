@@ -127,6 +127,7 @@ class MCPAssistant {
               ? JSON.parse(call.function.arguments)
               : {};
           } catch (e) {
+console.error("✖ Ошибка MCP tools/call:", err);
             console.error(
               "Не удалось распарсить arguments для tool call:",
               e
@@ -150,7 +151,7 @@ class MCPAssistant {
             },
             CallToolResultSchema
           );
-
+console.log(result.content);
           // Для простоты: отдаём модельке результат как JSON-строку
           const resultText = JSON.stringify(result.content);
 
